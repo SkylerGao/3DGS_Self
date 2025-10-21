@@ -1,0 +1,84 @@
+#################################### 模型信息 ####################################
+model:
+    # 球谐函数阶数
+    sh_degree: 3
+    # 数据源路径
+    source_path: "/home/A_DataSets0/nerf_synthetic"
+    # 数据集名称
+    scene_name: "lego"
+    # 测试模型路径
+    load_path: "/home/gaoyu/3D_GS/data/point_cloud.ply"
+    # 存储模型路径
+    out_path: "./output"
+    # 是否使用白色背景
+    white_background: True
+    # 是否处于评估模式，该模式下训练一定轮数会保存渲染图片
+    eval_mode: True
+    # 设备
+    device: "cuda"
+    # 近平面
+    near: 0.01
+    # 远平面
+    far: 100
+    # 是否使用PCA相机位姿，映射到[-1, 1]三维空间
+    use_pca: True
+
+################################## 刚体变换信息 ####################################
+rigid:
+    # 是否训练的时候优化旋转位姿
+    learn_rot: True
+    # 是否在训练的时候优化平移位姿
+    learn_trans: True
+    # 是否初始化的时候为相机的旋转添加噪声
+    noise_rot: True
+    # 是否初始化的时候为相机的平移添加噪声
+    noise_trans: False
+    # 初始化旋转噪声大小规模, noise_rot如果是False, 此项无效
+    scale_noise_rot: 0.05
+    # 初始化旋转噪声大小规模, noise_trans如果是False, 此项无效
+    scale_noise_trans: 0.05
+
+#################################### 优化器信息 ####################################
+optimization:
+    # 训练的最大迭代次数
+    total_iterations: 30000
+    # 位置参数的学习率初始值和最终值
+    pos_lr_init: 0.00016
+    pos_lr_final: 0.0000016
+    # 位置参数学习率在初始阶段的延迟倍数，用于慢启动以防止训练初期过快更新导致的不稳定
+    pos_lr_delay_mult: 0.01
+    # 位置参数学习率从初始值到最终值所需的最大步数
+    pos_lr_max_steps: 30000
+    # 各种训练参数的学习率，包括特征、透明度、缩放和旋转的学习率
+    shs_lr: 0.0025
+    op_lr: 0.025
+    sc_lr: 0.005
+    rot_lr: 0.001
+    se3_rot_lr: 0.0001
+    se3_trans_lr: 0.00001
+    # 控制 DSSIM（结构相似度损失）的权重，默认为 0.2，用于平衡 DSSIM 损失与其他损失项的权重
+    lambda_dssim: 0.2
+    # 透明度重置的间隔步数，每隔指定步数重新初始化透明度值，以避免陷入局部最优解
+    opacity_reset_interval: 3000
+    # 定义稠密化的比例，默认为 0.01，用于指定稠密化阶段的稀疏程度或权重
+    percent_dense: 0.01
+    # 稠密化的间隔步数,每隔多少步数进行一次稠密化
+    densification_interval: 100
+    # 控制稠密化阶段的开始和结束迭代
+    densify_from_iter: 500
+    densify_until_iter: 15_000
+    # 设置一个梯度阈值，通常在模型训练过程中用来控制“密集化”或“增强”操作的触发条件
+    densify_grad_threshold: 0.0002
+    # 初始化点云的数量
+    init_points_numb: 100_000
+
+#################################### 管道配置信息 ####################################
+pipeline:
+    # 是否在python中进行球谐函数的转换
+    convert_SHs_python: False
+    # 是否在python中进行3D协方差的计算
+    compute_cov3D_python: False
+    # 是否启用调试模式
+    debug: False
+    # 每间隔多少轮保存一次权重
+    save_iterations: 10000

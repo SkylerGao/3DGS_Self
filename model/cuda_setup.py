@@ -1,0 +1,42 @@
+import os
+
+from torch.utils.cpp_extension import load
+
+# 只编译4090平台
+os.environ["TORCH_CUDA_ARCH_LIST"] = "8.6"
+os.environ["CUDA_LAUNCH_BLOCKING"] = "1"
+os.environ["TORCH_USE_CUDA_DSA"] = "1"
+
+# 配置路径为相对路径, 这样方便迁移
+# 获取当前.py文件的路径
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+GS_cuda_tools = load(
+    name="GS_cuda_tools",
+    sources=[os.path.join(BASE_DIR, "cuda", "extension.cpp"),
+             os.path.join(BASE_DIR, "cuda", "preprocess.cu"),
+             os.path.join(BASE_DIR, "cuda", "rgb_from_shs.cu"),
+             os.path.join(BASE_DIR, "cuda", "tile_operation.cu"),
+             os.path.join(BASE_DIR, "cuda", "render.cu"),
+             os.path.join(BASE_DIR, "cuda", "python_port.cu"),
+             os.path.join(BASE_DIR, "cuda", "init_memory.cu")],  # 替换为你的实际源文件名
+    
+    extra_cflags=["-std=c++17",
+                  "-DCUDA_VERSION=12060"],
+    # 可选优化项
+    extra_cuda_cflags=["-std=c++17", 
+                       "-lineinfo", 
+                       "-use_fast_math",
+                    #    "-gencode=arch=compute_80,code=sm_86",
+                       "--expt-relaxed-constexpr",
+                        # 指定CUDA版本是12.6
+                       "-DCUDA_VERSION=12060"],  
+
+    extra_include_paths=["/home/gaoyu/GaoYu_lib/glm-1.0.2",
+                         "/home/gaoyu/anaconda3/envs/torch26/lib/python3.12/site-packages/torch/include",
+                         "/home/gaoyu/anaconda3/envs/torch26/lib/python3.12/site-packages/torch/include/torch/csrc/api/include"],
+    
+    verbose=True,
+    
+    build_directory=os.path.join(BASE_DIR, "cuda_compile")
+)
